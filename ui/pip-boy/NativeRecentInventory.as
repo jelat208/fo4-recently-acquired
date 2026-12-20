@@ -38,6 +38,8 @@ package {
 
         public function invalidate():void { dirty = true; }
 
+        // FallUI can replace the inventory array while keeping the page alive.
+        // Reuse the filtered list only while both the source and our copy are current.
         public function refresh():Boolean {
             if (changing) return active;
             var current:Object = menu.CurrentPage;
@@ -101,6 +103,8 @@ package {
                         if (uint(spec.baseID) == 15) caps = spec;
                         else if (uint(spec.baseID)) wanted[uint(spec.baseID)] = spec;
                     }
+                    // A single pickup total can match several modified weapons or pieces
+                    // of armor. Count matches before deciding how to label each one.
                     var variants:Object = {};
                     for each (item in nativeRows) if (eligible(item, wanted)) {
                         var id:uint = uint(item.formID);
@@ -197,6 +201,8 @@ package {
             }
         }
 
+        // Use the original index to break ties between variants. Sorting by
+        // the undecorated name keeps the age and quantity out of the comparison.
         private function sortRows(items:Array, key:String, descending:Boolean):void {
             if (key == "_niRank") {
                 if (items !== owned) return;
@@ -208,6 +214,8 @@ package {
             else if (savedSorting != null) savedSorting.call(null, items, key, descending);
         }
 
+        // The same index can refer to another stack after an inventory update.
+        // Check the node, form and count again before allowing an item action.
         public function validSelection():Boolean {
             if (!active || !list || list.entryList !== owned) return false;
             var selected:Object = list.selectedEntry;

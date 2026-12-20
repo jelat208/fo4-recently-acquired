@@ -14,6 +14,8 @@ package {
     import flash.utils.getQualifiedClassName;
     import flash.system.ApplicationDomain;
 
+    // This movie owns ALL and NEW on the player side of ordinary transfers.
+    // Papyrus supplies pickup history. FallUI still performs each transfer.
     public final class ContainerRecentProbe extends MovieClip {
         private var started:int;
         private var strip:Sprite;
@@ -46,6 +48,8 @@ package {
             return attached && strip.visible && inventory != null && (inventory.active || requestedAt >= 0);
         }
 
+        // Several changes can arrive during a transfer. Schedule one new request
+        // and make the old selection unavailable while the rows are out of date.
         public function invalidateRecent():void {
             if (!watchingRecent) return;
             refreshNeeded = true;
@@ -86,6 +90,8 @@ package {
             }
         }
 
+        // Allow FallUI to finish building its panel before measuring it. Stop
+        // polling after the readiness timeout so an unsupported layout stays usable.
         private function sample(event:Event):void {
             if (!stage || stage.numChildren == 0) return;
             var elapsed:int = getTimer() - started;
@@ -119,6 +125,8 @@ package {
             report(message);
         }
 
+        // Only mode 0 uses this transfer layout. Measure the active header style
+        // before installing controls to avoid covering a category or inventory row.
         private function placeControls(menu:Object):String {
             var mode:int = menu.getUiMode();
             if (mode != 0) return "skipped mode=" + mode;
@@ -243,6 +251,7 @@ package {
             }
             paint(allButton, true);
             paint(newButton, false);
+            // Quantity and age are optional when the category icons leave little space.
             var hintWidth:Number = available - 144;
             if (hintWidth >= 50 && !hint) {
                 hint = label("", hintWidth, 14);
@@ -310,6 +319,8 @@ package {
             requestRecent();
         }
 
+        // Papyrus echoes this ID. Only the outstanding request can update NEW,
+        // even if an older reply arrives after a switch to ALL and back.
         private function requestRecent():void {
             refreshNeeded = false;
             requestedAt = getTimer();
@@ -355,6 +366,8 @@ package {
                 setHint("NEW unavailable");
                 return false;
             }
+            // Papyrus sends signed FormIDs as decimal text. Convert them back to
+            // the unsigned IDs used by the native helper before matching rows.
             if (packed) for each (var record:String in packed.split(";")) {
                 var values:Array = record.split(",");
                 if (values.length != 3 || !/^-?[0-9]+$/.test(values[0]) ||
@@ -431,6 +444,9 @@ package {
             setHint("");
         }
 
+        // Keep row visibility in sync every frame, but poll for source changes
+        // less often. During a refresh, hide temporary ALL rows without changing
+        // the selected button or taking focus away from the other panel.
         private function maintain(event:Event):void {
             if (!stage || !menu || !menu.visible) return;
             if (inventory.active && menu.uiPlatform !== 0) {

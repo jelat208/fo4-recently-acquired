@@ -4,11 +4,12 @@ set_version("0.1.1")
 set_languages("c++23")
 set_arch("x64")
 add_rules("mode.debug", "mode.releasedbg")
+-- Map the source root to a relative path in compiler output.
 add_cxxflags("/pathmap:" .. path.absolute("../..", os.scriptdir()) .. "=.", {force = true})
 add_cxxflags("/experimental:deterministic", {force = true})
 
--- Development dependency pinned in dependencies.json. Never install from this
--- project directly into Fallout Data; the packaging tool owns that boundary.
+-- Use the bundled CommonLibF4 revision pinned in dependencies.json.
+-- Build into the output folder so compiling leaves the game installation alone.
 includes("../../references/commonlibf4-native-research")
 
 target("NewInventoryIdentityProbe", function()
@@ -22,9 +23,12 @@ target("NewInventoryIdentityProbe", function()
     set_targetdir("../../build/native-identity-probe/bin")
     set_objectdir("../../build/native-identity-probe/obj")
     add_defines("WIN32_LEAN_AND_MEAN", "NOMINMAX")
+    -- Keep only the symbol filename in the DLL debug directory.
     add_shflags("/PDBALTPATH:NewInventoryIdentityProbe.pdb", {force = true})
 end)
 
+-- Optional compile-only check for the ContainerMenu layout. This object
+-- does not link into the F4SE plugin.
 target("NewInventoryLayoutCheck", function()
     set_kind("object")
     set_default(false)

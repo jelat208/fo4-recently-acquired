@@ -109,6 +109,8 @@ package {
             if (getTimer() - started > 10000) removeEventListener(Event.ENTER_FRAME, connect);
         }
 
+        // Papyrus can send one list across several calls. Stage it here until
+        // finishRows publishes it, so a partial batch never becomes actionable.
         public function beginRows(minutes:int, diagnostic:String, first:Boolean = true,
                                   ages:Boolean = true, openNew:Boolean = false):Boolean {
             if (!ready) return false;
@@ -134,6 +136,8 @@ package {
             return true;
         }
 
+        // Each group carries the name, recent count, active seconds since pickup
+        // and base FormID. Native inventory rows supply the carried stack count.
         public function appendRows(...values):Boolean {
             if (!ready || values.length == 0 || values.length > 16 || values.length % 4 != 0)
                 return false;
@@ -214,6 +218,9 @@ package {
             maintain(null);
         }
 
+        // Only the native FallUI list can dispatch item actions. While history is
+        // loading or row identities are unavailable, show the read-only PipboyTabs
+        // list and keep the underlying page from receiving clicks.
         private function maintain(event:Event):void {
             if (!ready || !menu || maintaining) return;
             maintaining = true;
@@ -316,6 +323,8 @@ package {
             }
         }
 
+        // The button names the next sort action. FallUI can rewrite the hint
+        // during a list refresh, so update it only while NEW owns this page.
         private function updateSortLabel(event:Event = null):void {
             if (!sortHint || !isActive() || menu.CurrentPage !== sortPage) return;
             var label:String = inventory && inventory.byName ? SORT_RECENT : SORT_NAME;
@@ -335,6 +344,8 @@ package {
                 hint.ButtonText = "$SORT";
         }
 
+        // Route both the clickable hint and the keyboard shortcut through the
+        // same checks. The native category sorter can freeze on a mixed list.
         private function sortRecent():void {
             try {
                 if (!isActive() || loadingHistory || !inventory || !inventory.active ||
@@ -375,6 +386,8 @@ package {
             catch (error:Error) { lastError=error.toString(); positionStatus="layout error"; }
         }
 
+        // Map display positions back to PipboyTabs indices. Moving NEW to the
+        // left changes navigation order without changing the IDs of other tabs.
         private function visualOrder(count:int):Array {
             var order:Array = [];
             var recent:int = int(tab.TabIndex);

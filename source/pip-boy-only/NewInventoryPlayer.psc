@@ -8,6 +8,8 @@ Struct Acquisition
     Float At
 EndStruct
 
+; Queue changes in event order. A pickup gets its timestamp here, even if
+; the menu or timer processes the change later.
 Struct InventoryDelta
     Form Item
     Int Count
@@ -19,6 +21,8 @@ EndStruct
 
 Acquisition[] History
 InventoryDelta[] Pending
+; History uses elapsed play time in seconds. LastReal is only a baseline
+; for this session, so loading a save does not age items while offline.
 Float ActiveSeconds = 0.0
 Int WindowMinutes = 60
 Float LastReal = 0.0
@@ -69,6 +73,8 @@ Event OnAliasShutdown()
     Shutdown()
 EndEvent
 
+; Quest and alias initialization can both reach Setup. On load, renew the
+; event registrations and clock baseline without clearing saved history.
 Function Setup(Bool rearm = False)
     If Enabled && Initialized && !rearm
         Return
@@ -93,6 +99,7 @@ Function Setup(Bool rearm = False)
     RegisterForMenuOpenCloseEvent("Console")
     RegisterForMenuOpenCloseEvent("LoadingMenu")
     RegisterForMenuOpenCloseEvent("PauseMenu")
+    ; A save may still have the registration from the Transfer option.
     UnregisterForMenuOpenCloseEvent("ContainerMenu")
     RegisterForMenuOpenCloseEvent("BarterMenu")
     RegisterForMenuOpenCloseEvent("WorkshopMenu")
@@ -105,6 +112,8 @@ Function Setup(Bool rearm = False)
     Debug.TraceUser("NewInventoryProbe", "SETUP v0.6.1 pipboy-only active=" + ActiveSeconds + " batches=" + History.Length + " window_minutes=" + WindowMinutes + " identity=BASE_FORM_NATIVE_ACTION_ROWS clock=menu-boundary")
 EndFunction
 
+; The quest holds the MCM values. Keep the cached settings in range even
+; when a console command or an older save supplied them.
 Function SyncSettings()
     NewInventoryQuest config = GetOwningQuest() as NewInventoryQuest
     If !config
@@ -229,6 +238,8 @@ Bool Function ClockCanRun()
     Return !Utility.IsInMenuMode() && !UI.IsMenuOpen("PipboyMenu") && !UI.IsMenuOpen("LoadingMenu") && !UI.IsMenuOpen("NewInventoryPreview") && !UI.IsMenuOpen("Console")
 EndFunction
 
+; LastAllowed describes the interval that just ended. The new allowed
+; value applies to the interval starting at realNow.
 Function ApplyClockSample(Float realNow, Bool creditPriorSegment, Bool allowed)
     ; A previously queued sample can arrive after a more recent menu event.
     ; Setup establishes a new baseline on actual game loads.
@@ -283,6 +294,8 @@ Function ProcessPending()
         Debug.TraceUser("NewInventoryProbe", "HISTORY_RESET queue_overflow lost=" + LostEvents)
     EndIf
     Prune()
+    ; Process only this prefix. Events added during the loop stay queued
+    ; for the next pass and keep their original timestamps.
     Int take = Pending.Length
     Int index = 0
     While index < take
@@ -316,6 +329,8 @@ Function ProcessPending()
     Processing = False
 EndFunction
 
+; A removal identifies the base form, not the pickup it came from.
+; Deduct from the newest batch first so older items still expire on time.
 Function SubtractRecent(Form item, Int count)
     Int index = History.Length - 1
     While index >= 0 && count > 0
@@ -454,6 +469,8 @@ Function RenderMenu(Bool menuOpening = False)
     EndIf
 EndFunction
 
+; Opening or closing the Pip-Boy changes TabSession. An earlier call can
+; resume after a wait, even if a different Pip-Boy session is now open.
 Bool Function OwnsPipboy(Int session)
     Return Enabled && Viewing && session == TabSession && UI.IsMenuOpen("PipboyMenu")
 EndFunction
@@ -486,6 +503,8 @@ Function RenderRows(Int session, Bool menuOpening)
     Int[] counts = new Int[0]
     Float[] ages = new Float[0]
     Float now = ActiveSeconds
+    ; Read newest first so each form keeps the age of its latest pickup.
+    ; Older batches add to the quantity until they expire individually.
     Float window = WindowMinutes * 60.0
     Int index = History.Length - 1
     While index >= 0
@@ -524,6 +543,8 @@ Function RenderRows(Int session, Bool menuOpening)
     Debug.TraceUser("NewInventoryProbe", "TAB_TIMING batches=" + History.Length + " rows=" + items.Length + " bulk=" + useBatches + " reconcile_s=" + (reconciled - reconcileStarted) + " group_s=" + (grouped - reconciled) + " send_s=" + (ended - grouped) + " total_s=" + (ended - started))
 EndFunction
 
+; Keep the field order in sync with NewInventoryTabBridge.appendRows.
+; Only the single-row call also sends the full carried count.
 Bool Function SendPipboyRows(Int session, String rootPath, Form[] items, Int[] counts, Float[] ages, Bool useBatches)
     String menu = "PipboyMenu"
     Var[] batch = new Var[0]
@@ -563,7 +584,7 @@ Bool Function SendPipboyRows(Int session, String rootPath, Form[] items, Int[] c
 EndFunction
 
 Function ShowNew()
-    ; Compatibility command: the separate popup has been retired.
+    ; Keep the quest command available to callers of the original interface.
     If UI.IsMenuOpen("PipboyMenu")
         TabSession += 1
         ViewingMenu = "PipboyMenu"
@@ -584,7 +605,7 @@ Function ReportUI()
 EndFunction
 
 Function Refresh()
-    ; Run once after upgrading a test save from 0.2; re-arms registrations.
+    ; Invalidate outstanding UI work and renew registrations without clearing history.
     Processing = False
     Viewing = False
     Opening = False
@@ -595,6 +616,8 @@ Function Refresh()
     Debug.TraceUser("NewInventoryProbe", "UPGRADE_REFRESH v0.6.1")
 EndFunction
 
+; A cached movie may already be ready. Otherwise wait for the bridge to
+; attach, then drain queued changes before sending the first set of rows.
 Function InstallTab(Int session)
     String menu = ViewingMenu
     String rootPath = BridgePath()

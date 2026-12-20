@@ -1,5 +1,5 @@
 package {
-    // Staged client for the existing read-only 0.1 helper protocol. It does not
+    // Read player row identities from the F4SE helper. The UI must never
     // write source rows or equate native handles with acquisition history IDs.
     public class NativeContainerIdentity {
         public var status:String = "waiting";
@@ -14,6 +14,8 @@ package {
             return typeof value == "number" && isFinite(Number(value)) && Number(value)>= (positive?1:0) &&
                 Number(value)<=4294967295 && Math.floor(Number(value))==Number(value);
         }
+        // FallUI may change a row in place. Capture both the object and its
+        // displayed values so a reused array cannot hide an update.
         private function sourceFacts(source:Array):Array {
             var facts:Array=[];
             for each(var row:Object in source) {
@@ -31,6 +33,8 @@ package {
             }
             return true;
         }
+        // Accept one complete mapping or none. A pending list rebuild can be
+        // retried, but unsupported rows and conflicting identities cannot.
         public function capture():Object {
             retryable=false;
             if(!reader || !menu || !(menu.playerListArray is Array)) return reject("native helper unavailable");
@@ -64,6 +68,8 @@ package {
                 var stacks:Array=[];
                 for each(var stack:* in entry.stackIDs) {
                     if(!uintValue(stack) || Number(stack)>65535) return reject("invalid native stack ID");
+                    // Stack IDs are local to an inventory handle. Two displayed rows
+                    // must never claim the same stack under the same handle.
                     var pair:String=uint(entry.handleID)+":"+uint(stack);
                     if(used[pair]) return reject("overlapping native stack groups");
                     used[pair]=true; stacks.push(uint(stack));
@@ -76,6 +82,8 @@ package {
             status="verified snapshot";
             return {source:source,rows:rows,stamp:stamp};
         }
+        // Re-read the mapping at action time. Identical counts can mask a
+        // replacement item at the same index.
         public function matches(expected:Object):Boolean {
             if(!expected || !uintValue(expected.index)) return false;
             var snapshot:Object=capture();

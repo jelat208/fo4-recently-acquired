@@ -9,6 +9,8 @@ Bool Property ShowItemAge = True Auto
 Bool Property OpenOnNew = False Auto
 Bool Property IncludeBottleCaps = False Auto
 
+; Import the alias settings only once. MCM stores First as 0 and Last as 1,
+; so copying the old Boolean directly would reverse the tab position.
 Function InitializeConfig(Int priorMinutes, Bool priorFirst)
     If ConfigVersion < 1
         RecentMinutes = priorMinutes
@@ -23,6 +25,8 @@ Function InitializeConfig(Int priorMinutes, Bool priorFirst)
     EndIf
 EndFunction
 
+; Alias 0 is the player in RecentlyAcquired.esp. Both installer options
+; expose the same commands here and supply their own player script.
 Event OnQuestInit()
     NewInventoryPlayer tracker = GetAlias(0) as NewInventoryPlayer
     If tracker
@@ -37,6 +41,7 @@ Function ShowNew()
     EndIf
 EndFunction
 
+; Clear the tracking history only. Inventory changes come from the game.
 Function ClearNew()
     NewInventoryPlayer tracker = GetAlias(0) as NewInventoryPlayer
     If tracker
@@ -59,6 +64,7 @@ Function SetFirst(Int enabled = 1)
     EndIf
 EndFunction
 
+; Stop listening for inventory events before the quest releases its alias.
 Function StopProbe()
     NewInventoryPlayer tracker = GetAlias(0) as NewInventoryPlayer
     If tracker

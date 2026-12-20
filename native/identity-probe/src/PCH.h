@@ -1,5 +1,7 @@
 #pragma once
 
+// The helper and the layout check need the same engine definitions.
+// ContainerMenu resolves a visible inventory entry to its native stacks.
 #include <F4SE/F4SE.h>
 #include <RE/B/BGSInventoryInterface.h>
 #include <RE/B/BGSInventoryItem.h>

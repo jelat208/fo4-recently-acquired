@@ -2,6 +2,8 @@ package {
     import flash.geom.Point;
     import flash.geom.Rectangle;
 
+    // All bounds use player-panel coordinates. Return null if a layout has
+    // no safe space so the caller can try another location or omit the strip.
     public final class ContainerControlPlacement {
         public static const WIDTH:Number = 126;
         public static const HEIGHT:Number = 24;
@@ -10,6 +12,7 @@ package {
         public static const COMPACT_WIDTH:Number = 2 * COMPACT_BUTTON_WIDTH + COMPACT_BUTTON_GAP;
         private static const GAP:Number = 8;
 
+        // Text headers can leave room beside the arrows or below the title.
         public static function place(title:Rectangle, bracket:Rectangle, rowTop:Number):Point {
             if (!valid(title) || !valid(bracket) || !isFinite(rowTop)) return null;
             var x:Number = Math.max(title.right, bracket.left) + GAP;
@@ -22,6 +25,8 @@ package {
             return null;
         }
 
+        // Icon sets vary with the installed categories. Fit the full buttons
+        // first and shrink them only when the last icon leaves too little room.
         public static function besideIcons(tabs:Rectangle, bracket:Rectangle, rowTop:Number):Rectangle {
             if (!valid(tabs) || !valid(bracket) || !isFinite(rowTop)) return null;
             var gap:Number = 4;

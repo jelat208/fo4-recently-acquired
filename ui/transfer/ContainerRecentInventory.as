@@ -86,6 +86,8 @@ package {
                 if (owned) for each (var old:Object in owned) {
                     if (source[int(old._indexOrig)] !== old._niSource) sameObjects = false;
                 }
+                // Check category selection separately from search. A query can exclude
+                // rows even when every category is enabled.
                 var nativeCategoryApplied:Boolean = filter && list.filterer === filter && int(filter.itemFilter) != -1;
                 if (filter && list.filterer === filter && filter.isAllIncluded != null) {
                     var query:String = filter.mod.searchStr;
@@ -107,6 +109,8 @@ package {
                 if(needsIdentity && source.length) {
                     snapshot=identity ? identity.capture() : null;
                     if(!snapshot) {
+                        // The native and UI arrays can update on different frames. Keep NEW
+                        // empty during a short retry window instead of guessing row identities.
                         if(identity && identity.retryable) {
                             if(retrySince<0) retrySince=getTimer();
                             if(getTimer()-retrySince<3000) {
@@ -150,6 +154,8 @@ package {
                     copy._niVariants = int(variants[nativeRow.baseID]);
                     owned.push(copy);
                 }
+                // Preserve selection by source object across reordering. The physical
+                // position selects a visible row, while _indexOrig identifies the item.
                 owned.sortOn("_niRank", Array.NUMERIC);
                 for (i = 0; i < owned.length; i++) if (owned[i]._niSource === selectedSource) selectedPhysical = i;
                 list.mod.modSortKey = "_niRank"; list.mod.modSortDesc = false;
@@ -183,6 +189,8 @@ package {
             else if (savedSorting != null) savedSorting(items, key, descending);
         }
 
+        // Recheck both the displayed row and its native stack group before a
+        // transfer. A matching label alone cannot distinguish item variants.
         public function validSelection():Boolean {
             if (!active || changing || waitingForRecent || !list || sourceChanged()) return false;
             var selected:Object = list.selectedEntry;
@@ -199,6 +207,8 @@ package {
             return active && menu.QuantityMenu_mc.opened && menu.QuantityMenu_mc.prevFocus === list;
         }
 
+        // The recent count describes pickup history. The quantity dialog can
+        // move up to the full carried count of the verified stack.
         public function acceptsTransfer(index:*, quantity:*):Boolean {
             if(typeof index!="number" || typeof quantity!="number" || !isFinite(Number(index)) ||
                 !isFinite(Number(quantity)) || Math.floor(Number(index))!=Number(index) ||

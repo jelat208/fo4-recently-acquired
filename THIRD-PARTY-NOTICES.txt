@@ -2,22 +2,22 @@ Recently Acquired - NEW Inventory Tab 1.0.3
 
 Transfer helper
 
-The installer includes NewInventoryIdentityProbe.dll. The helper and the linked CommonLibF4 and CommonLib Shared code are provided under GPL-3.0-or-later with the accompanying exceptions. The corresponding source archive is available alongside the main file on the same Nexus Files tab. It includes the helper's build files, the pinned CommonLib source trees and the linked spdlog source.
+The installer includes NewInventoryIdentityProbe.dll. The helper and the linked CommonLibF4 and CommonLib Shared code are provided under GPL-3.0-or-later with the accompanying exceptions. This repository includes the helper's build files, the pinned CommonLib source trees and the linked spdlog source.
 
 CommonLibF4
 https://github.com/libxse/commonlibf4
 Commit 255a460db4904d4965bef123c786aa6f4d64397e
-See CommonLibF4-LICENSE.txt and CommonLibF4-EXCEPTIONS.txt.
+See licenses/CommonLibF4-LICENSE.txt and licenses/CommonLibF4-EXCEPTIONS.txt.
 
 CommonLib Shared
 https://github.com/libxse/commonlib-shared
 Commit 29fbdb0e2dc548c9ab22f6964981d75090dc9094
-See CommonLib-Shared-LICENSE.txt and CommonLib-Shared-EXCEPTIONS.txt.
+See licenses/CommonLib-Shared-LICENSE.txt and licenses/CommonLib-Shared-EXCEPTIONS.txt.
 
 spdlog v1.16.0
 https://github.com/gabime/spdlog/tree/v1.16.0
-See spdlog-LICENSE.txt. The original source archive includes its upstream notices.
+See licenses/spdlog-LICENSE.txt and the upstream notices in third-party-source/spdlog-1.16.0.
 
 Runtime dependencies
 
-F4SE, Address Library, FallUI Inventory, PipboyTabs and the optional Mod Configuration Menu are installed separately. See the installation guide for the dependency links.
+F4SE, Address Library, FallUI Inventory, PipboyTabs and the optional Mod Configuration Menu are installed separately. See the Nexus Mods page linked in README.md for installation requirements.

@@ -1,6 +1,6 @@
 #include "PCH.h"
 
-// Read-only development probe. No inventory mutations, hooks, vtable patches,
+// Read-only player row lookup for the Transfer menu. No hooks, vtable patches,
 // native item actions, background workers, serialization or saved-state changes.
 namespace
 {
@@ -9,6 +9,8 @@ namespace
     constexpr std::uint32_t kMaxStackIDs = 64;
     std::uint32_t sequence = 0;  // UI-thread requests only; not persisted.
 
+    // The base form connects a row to Papyrus history. The handle and stack IDs
+    // describe the current menu entry and can change when the game rebuilds it.
     struct Row
     {
         std::uint32_t index{};
@@ -19,6 +21,8 @@ namespace
         std::vector<std::uint32_t> stackIDs;
     };
 
+    // Scaleform can pass counts as doubles. Reject fractional or out-of-range
+    // values before conversion so a bad count cannot look like a match.
     std::optional<std::uint32_t> UInt(const Value& value)
     {
         if (value.IsUInt()) return value.GetUInt();
@@ -57,6 +61,8 @@ namespace
         result.index = index;
         result.formID = item->object->GetFormID();
         result.handleID = entry->invHandle.id;
+        // One displayed entry can group multiple stacks. Sum only the stacks
+        // listed for this entry, even when other rows share its base form.
         std::uint64_t count = 0;
         for (const auto stackID : entry->stackIndex) {
             const auto* stack = item->GetStackByID(stackID);
@@ -107,6 +113,8 @@ namespace
             const auto* inventory = RE::BGSInventoryInterface::GetSingleton();
             if (!inventory) { Fail(reply, "inventory interface unavailable"); return; }
 
+            // Read in the order of the original player array. A filtered display
+            // position would point at a different item after a sort.
             std::vector<Row> rows;
             rows.reserve(rowCount);
             bool countsMatch = true;
@@ -137,6 +145,8 @@ namespace
                 }
             }
 
+            // Return both counts for diagnostics. The movie must check ok before
+            // using any of these identities to build the filtered list.
             Value array;
             args.movie->CreateArray(&array);
             for (const auto& row : rows) {
@@ -172,6 +182,8 @@ namespace
     }
 }
 
+// The helper reads engine structures directly. Address Library resolves
+// functions but cannot adjust field offsets for another game version.
 F4SE_PLUGIN_VERSION = []() noexcept {
     F4SE::PluginVersionData version{};
     version.PluginVersion({ 0, 1, 1, 0 });
