@@ -1,0 +1,23 @@
+Recently Acquired - NEW Inventory Tab 1.0.3
+
+Transfer helper
+
+The installer includes NewInventoryIdentityProbe.dll. The helper and the linked CommonLibF4 and CommonLib Shared code are provided under GPL-3.0-or-later with the accompanying exceptions. The corresponding source archive is available alongside the main file on the same Nexus Files tab. It includes the helper's build files, the pinned CommonLib source trees and the linked spdlog source.
+
+CommonLibF4
+https://github.com/libxse/commonlibf4
+Commit 255a460db4904d4965bef123c786aa6f4d64397e
+See CommonLibF4-LICENSE.txt and CommonLibF4-EXCEPTIONS.txt.
+
+CommonLib Shared
+https://github.com/libxse/commonlib-shared
+Commit 29fbdb0e2dc548c9ab22f6964981d75090dc9094
+See CommonLib-Shared-LICENSE.txt and CommonLib-Shared-EXCEPTIONS.txt.
+
+spdlog v1.16.0
+https://github.com/gabime/spdlog/tree/v1.16.0
+See spdlog-LICENSE.txt. The original source archive includes its upstream notices.
+
+Runtime dependencies
+
+F4SE, Address Library, FallUI Inventory, PipboyTabs and the optional Mod Configuration Menu are installed separately. See the installation guide for the dependency links.

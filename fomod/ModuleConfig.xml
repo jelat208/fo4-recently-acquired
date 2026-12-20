@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+  <moduleName>Recently Acquired - NEW Inventory Tab 1.0.3</moduleName>
+  <requiredInstallFiles>
+    <folder source="PipBoy" destination="" priority="0" />
+  </requiredInstallFiles>
+  <installSteps order="Explicit">
+    <!-- A saved installer choice can override NotUsable. Keep the upper version limit in the file condition too. -->
+    <installStep name="Game version">
+      <visible operator="And">
+        <gameDependency version="1.11.240.1" />
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Available inventory screens" type="SelectAll">
+          <plugins order="Explicit">
+            <plugin name="Pip-Boy NEW only">
+              <description>The Container Transfer helper supports Fallout 4 1.11.240. This game version will receive the Pip-Boy files only.</description>
+              <conditionFlags>
+                <flag name="BlockTransfer">Yes</flag>
+              </conditionFlags>
+              <typeDescriptor>
+                <type name="Required" />
+              </typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Inventory screens">
+      <visible operator="And">
+        <gameDependency version="1.11.240" />
+        <flagDependency flag="BlockTransfer" value="" />
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Optional Container Transfer" type="SelectAny">
+          <plugins order="Explicit">
+            <plugin name="Container Transfer">
+              <description>Adds ALL and NEW on the player side of ordinary container Transfer. Selected by default on Fallout 4 1.11.240. Requires Address Library with the 1.11.240 database. Clear this option to install Pip-Boy NEW only.</description>
+              <conditionFlags>
+                <flag name="InstallTransfer">Yes</flag>
+              </conditionFlags>
+              <typeDescriptor>
+                <dependencyType>
+                  <defaultType name="NotUsable" />
+                  <patterns>
+                    <pattern>
+                      <dependencies operator="And">
+                        <gameDependency version="1.11.240.1" />
+                      </dependencies>
+                      <type name="NotUsable" />
+                    </pattern>
+                    <pattern>
+                      <dependencies operator="And">
+                        <gameDependency version="1.11.240" />
+                      </dependencies>
+                      <type name="Recommended" />
+                    </pattern>
+                  </patterns>
+                </dependencyType>
+              </typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
+  </installSteps>
+  <conditionalFileInstalls>
+    <patterns>
+      <pattern>
+        <dependencies operator="And">
+          <gameDependency version="1.11.240" />
+          <flagDependency flag="BlockTransfer" value="" />
+          <flagDependency flag="InstallTransfer" value="Yes" />
+        </dependencies>
+        <files>
+          <folder source="Transfer" destination="" priority="10" />
+        </files>
+      </pattern>
+    </patterns>
+  </conditionalFileInstalls>
+</config>

@@ -1,0 +1,9 @@
+{
+  "F4SE/Plugins/NewInventoryIdentityProbe.dll": "48eba7504cbcd8be301769c42bc8c15ed252a83dd8dd97cc5827e43152f86eb3",
+  "Interface/ContainerRecentProbe.swf": "4b964b0d5e4962c090129b06c0588d4cf60bd6e3d362619baa2f82ed6613ba3b",
+  "Interface/NewInventoryTabBridge.swf": "f82b0975665dd2ba8a99c3f8635e88d7ff84c82ebe1e09a17733ac159acf11c1",
+  "MCM/Config/NewInventory/config.json": "f2464394bd61a537a77928b07a3f610fc2be4dcb98de3b9fd3ac97e576bc3dca",
+  "RecentlyAcquired.esp": "318de4b0742f09082df7c8bd400f0d3327f5d940e862721834637915bfd34eaf",
+  "Scripts/NewInventoryPlayer.pex": "9f66c7c6e7cb2df7fa2339024cf1be37690dbefbc439e50bc22d5d23fe211fe9",
+  "Scripts/NewInventoryQuest.pex": "2fe21bad8f6a65eef5c86e98f17298d8d1f72137e78d60175bc928daa8365552"
+}

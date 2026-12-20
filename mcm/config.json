@@ -1,0 +1,67 @@
+{
+  "modName": "NewInventory",
+  "displayName": "NEW Inventory",
+  "version": "0.4",
+  "minMcmVersion": 2,
+  "pluginRequirements": ["RecentlyAcquired.esp"],
+  "content": [
+    {
+      "type": "text",
+      "text": "Recently acquired items in INV > NEW. Settings are saved with your game and apply the next time you open the Pip-Boy."
+    },
+    {"type": "section", "text": "Display"},
+    {
+      "id": "TabPosition", "type": "dropdown", "text": "NEW tab position",
+      "help": "First places NEW before WEAPONS. Last places it after the ordinary inventory categories. First positioning currently requires FallUI's fixed tabs.",
+      "valueOptions": {
+        "sourceType": "PropertyValueInt", "sourceForm": "RecentlyAcquired.esp|800",
+        "propertyName": "TabPosition", "options": ["First", "Last"]
+      }
+    },
+    {
+      "id": "OpenOnNew", "type": "switcher", "text": "Always open INV on NEW",
+      "help": "On: select NEW when you first enter INV after opening the Pip-Boy. Off: keep the game's remembered tab. Does not change STAT, DATA, or the map.",
+      "valueOptions": {
+        "sourceType": "PropertyValueBool", "sourceForm": "RecentlyAcquired.esp|800",
+        "propertyName": "OpenOnNew"
+      }
+    },
+    {
+      "id": "ShowItemAge", "type": "switcher", "text": "Show item age",
+      "help": "Show how recently an item was acquired beside its recent quantity. Turn off for shorter labels.",
+      "valueOptions": {
+        "sourceType": "PropertyValueBool", "sourceForm": "RecentlyAcquired.esp|800",
+        "propertyName": "ShowItemAge"
+      }
+    },
+    {"type": "section", "text": "Tracking"},
+    {
+      "id": "RecentMinutes", "type": "slider", "text": "Keep items for (active minutes)",
+      "help": "Default: 60 minutes. Time spent in menus, sleeping, waiting, and loading does not age the list. Increasing the window can reveal retained acquisitions from the last 24 active hours.",
+      "valueOptions": {
+        "sourceType": "PropertyValueInt", "sourceForm": "RecentlyAcquired.esp|800",
+        "propertyName": "RecentMinutes", "min": 1, "max": 1440, "step": 1
+      }
+    },
+    {
+      "id": "IncludeBottleCaps", "type": "switcher", "text": "Include bottlecaps",
+      "help": "Off by default because caps already have a player counter. Turning on tracks future cap acquisitions. Turning off removes cap history; turning on again does not reconstruct it.",
+      "valueOptions": {
+        "sourceType": "PropertyValueBool", "sourceForm": "RecentlyAcquired.esp|800",
+        "propertyName": "IncludeBottleCaps"
+      }
+    },
+    {"type": "section", "text": "History"},
+    {
+      "id": "ClearHistory", "type": "button", "text": "Clear NEW history",
+      "help": "Immediately forget the recent acquisition list. Carried inventory and settings stay unchanged. Earlier history cannot be recovered except by loading an older save.",
+      "action": {
+        "type": "CallFunction", "form": "RecentlyAcquired.esp|800", "function": "ClearNew"
+      }
+    },
+    {
+      "type": "text",
+      "text": "NEW shows recent quantities. Item actions use the selected carried stack. If several weapon or armor variants share an item type, their recent total is labeled across variants."
+    }
+  ]
+}
